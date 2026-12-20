@@ -1,0 +1,41 @@
+# Archivos temporales y del sistema operativo (Windows / macOS / Linux)
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# Logs y cachés locales
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editores / IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Entornos, secretos y credenciales (nunca versionar)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
+credentials.json
+
+# Artefactos o archivos comprimidos de entrega
+*.zip
+*.tar.gz
+*.rar
+*.7z

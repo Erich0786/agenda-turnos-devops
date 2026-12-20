@@ -1,0 +1,82 @@
+name: CI/CD Agenda Turnos
+
+# Disparadores: el workflow se ejecuta al hacer push o abrir/actualizar un pull request
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Job 1 (BUILD): Construye la imagen Docker y valida la configuración de Compose
+  build:
+    name: Build imagen y configuración
+    runs-on: ubuntu-latest
+    steps:
+      # Descarga el código fuente del repositorio en el runner
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      # Verifica que compose.yaml sea sintácticamente válido
+      - name: Validar configuración Docker Compose
+        run: docker compose config
+
+      # Construye la imagen del servicio para comprobar que el Dockerfile compila sin errores
+      - name: Construir imagen Docker
+        run: docker build -t agenda-turnos:${{ github.sha }} .
+
+  # Job 2 (TEST): Depende de build; valida archivos mínimos y contenido del servicio
+  test:
+    name: Pruebas de contenido y verificación
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      # Obtiene el código del repositorio para ejecutar validaciones estáticas
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      # Comprueba que existan los archivos obligatorios y que verificacion.html tenga contenido válido
+      - name: Verificar archivos y ruta verificacion.html
+        run: |
+          test -f src/index.html
+          test -f src/styles.css
+          test -f src/verificacion.html
+          grep -qi "Estado: OK" src/verificacion.html
+          grep -qi "Agenda Turnos" src/index.html
+
+  # Job 3 (DEPLOY): Depende de test y se ejecuta únicamente en la rama main
+  deploy:
+    name: Despliegue simulado y verificación local
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      # Descarga la versión del código a desplegar en el runner simulado
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      # Levanta el servicio en segundo plano con Docker Compose
+      - name: Levantar servicio con Docker Compose
+        run: docker compose up -d --build
+
+      # Revisa el estado del contenedor y consulta verificacion.html en localhost:8080
+      - name: Comprobar estado y ruta verificacion.html
+        run: |
+          docker compose ps
+          for i in $(seq 1 10); do
+            if curl -fsS http://localhost:8080/verificacion.html | grep -qi "Estado: OK"; then
+              echo "Verificación exitosa en intento $i"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      # Limpia contenedores, red y volúmenes al finalizar (se ejecuta siempre)
+      - name: Limpiar contenedores de forma controlada
+        if: always()
+        run: docker compose down --volumes

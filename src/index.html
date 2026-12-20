@@ -1,0 +1,52 @@
+<!-- src/index.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Turnos - Red Ambulatoria</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Agenda Turnos</h1>
+    <p>Portal de información y solicitud de horas médicas — Red de Centros Ambulatorios</p>
+    <span class="badge">Estado del servicio: Operativo (Entorno Local)</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Especialidades y horarios disponibles (simulados)</h2>
+      <ul>
+        <li><strong>Medicina General:</strong> Lunes a viernes, 08:30 – 13:00 / 15:00 – 18:30</li>
+        <li><strong>Pediatría:</strong> Martes y jueves, 09:00 – 14:00</li>
+        <li><strong>Kinesiología:</strong> Lunes a viernes, 10:00 – 17:00</li>
+        <li><strong>Oftalmología:</strong> Miércoles y viernes, 08:30 – 12:30</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Solicitud de hora médica (formulario informativo / no funcional)</h2>
+      <form id="form-turno" onsubmit="event.preventDefault(); document.getElementById('msg-estado').textContent = 'Solicitud registrada en vista previa local (sin envío externo).';">
+        <label for="nombre">Nombre completo</label>
+        <input id="nombre" type="text" placeholder="Ej. Ana González" required />
+
+        <label for="especialidad">Especialidad</label>
+        <select id="especialidad">
+          <option>Medicina General</option>
+          <option>Pediatría</option>
+          <option>Kinesiología</option>
+          <option>Oftalmología</option>
+        </select>
+
+        <label for="horario">Bloque horario simulado</label>
+        <input id="horario" type="text" placeholder="Ej. Martes 10:30" required />
+
+        <button type="submit">Solicitar hora</button>
+      </form>
+      <p id="msg-estado" class="nota"></p>
+      <p><a href="verificacion.html">Ir a página de verificación del servicio</a></p>
+    </section>
+  </main>
+</body>
+</html>
